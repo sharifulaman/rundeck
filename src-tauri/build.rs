@@ -1,9 +1,11 @@
 fn main() {
     #[cfg(windows)]
-    {
-        let mut res = winresource::WindowsResource::new();
-        res.set_manifest_file("RunDeck.exe.manifest");
-        res.compile().unwrap();
-    }
-    tauri_build::build()
+    let attributes = tauri_build::Attributes::new().windows_attributes(
+        tauri_build::WindowsAttributes::new().app_manifest(include_str!("RunDeck.exe.manifest")),
+    );
+
+    #[cfg(not(windows))]
+    let attributes = tauri_build::Attributes::new();
+
+    tauri_build::try_build(attributes).expect("failed to run Tauri build script");
 }
